@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/matriculas")
 public class MatriculaController {
@@ -15,6 +17,11 @@ public class MatriculaController {
 
     public MatriculaController(MatriculaService matriculaService) {
         this.matriculaService = matriculaService;
+    }
+
+    @GetMapping
+    public List<MatriculaResponseDTO> listarPorAluno(@RequestParam Long alunoId) {
+        return matriculaService.listarPorAluno(alunoId).stream().map(this::converterParaDTO).toList();
     }
 
     @PostMapping
