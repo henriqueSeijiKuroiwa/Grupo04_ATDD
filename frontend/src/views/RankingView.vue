@@ -34,9 +34,7 @@
             <span v-else>{{ index + 1 }}º</span>
           </td>
 
-          <!-- Como o DTO atual tem apenas o ID, exibimos "Aluno #ID".
-               No futuro, você pode adicionar o atributo 'nome' na entidade e no DTO. -->
-          <td class="nome">Aluno #{{ aluno.alunoId }}</td>
+          <td class="nome">{{ aluno.nome || `Aluno #${aluno.alunoId}` }}</td>
 
           <td>
               <span :class="['badge-plano', aluno.plano.toLowerCase()]">

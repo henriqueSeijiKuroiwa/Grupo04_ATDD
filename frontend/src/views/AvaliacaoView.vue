@@ -9,6 +9,7 @@
       <select id="nota" v-model="notaSelecionada">
         <option disabled value="">Escolha uma nota...</option>
         <option value="5.0">5.0 (Abaixo da média)</option>
+        <option value="7.0">7.0 (Na média - Ganha 3 cursos)</option>
         <option value="7.5">7.5 (Acima da média - Ganha 3 cursos)</option>
         <option value="10.0">10.0 (Nota Máxima - Ganha 3 cursos)</option>
       </select>
@@ -18,33 +19,40 @@
       Finalizar Curso
     </button>
 
-    <p v-if="mensagem" class="feedback">{{ mensagem }}</p>
+    <p v-if="mensagem" :class="['feedback', { erro: falhou }]">{{ mensagem }}</p>
+    <button v-if="concluido" class="btn-voltar" @click="router.push('/cursos')">Voltar aos cursos</button>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { useRoute } from 'vue-router'
-// import api from '../api' // Instância do Axios
+import { useRoute, useRouter } from 'vue-router'
+import { api } from '../services/api'
 
 const route = useRoute()
+const router = useRouter()
 const notaSelecionada = ref('')
 const mensagem = ref('')
+const falhou = ref(false)
+const concluido = ref(false)
 
 const enviarAvaliacao = async () => {
+  const notaFinal = parseFloat(notaSelecionada.value)
   try {
-    const payload = { nota: parseFloat(notaSelecionada.value) }
-
-    // Chamada simulada para o back-end
-    // await api.post(`/api/matriculas/${route.params.matriculaId}/finalizar`, payload)
-
-    mensagem.value = `Curso finalizado com sucesso! Nota: ${notaSelecionada.value}`
-
-    if (parseFloat(notaSelecionada.value) > 7.0) {
+    falhou.value = false
+    await api(`/api/matriculas/${route.params.matriculaId}/finalizar`, {
+      method: 'POST',
+      body: { notaFinal }
+    })
+    concluido.value = true
+    mensagem.value = `Curso finalizado com sucesso! Nota: ${notaFinal}.`
+    // Regra da AC1: média MAIOR OU IGUAL a 7,0 → +3 cursos
+    if (notaFinal >= 7.0) {
       mensagem.value += ' Parabéns, você ganhou 3 novos créditos de curso!'
     }
   } catch (error) {
-    mensagem.value = 'Erro ao processar a avaliação.'
+    falhou.value = true
+    mensagem.value = `Erro ao processar a avaliação: ${error.message}`
   }
 }
 </script>
@@ -69,5 +77,8 @@ select, button {
   margin-top: 1rem;
   color: green;
   font-weight: bold;
+}
+.feedback.erro {
+  color: #c62828;
 }
 </style>

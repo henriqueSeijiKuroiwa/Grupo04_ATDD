@@ -36,7 +36,7 @@
           <span class="recurso-label">Moedas:</span>
           <strong class="recurso-valor">{{ aluno.moedas }} 🪙</strong>
           <button
-              v-if="aluno.moedas >= 3"
+              v-if="aluno.moedas >= 1"
               class="btn-trocar"
               @click="trocarMoedas">
             Trocar por Crédito
@@ -44,6 +44,22 @@
         </div>
       </div>
     </header>
+
+    <p v-if="mensagemErro" class="mensagem-erro">{{ mensagemErro }}</p>
+
+    <!-- Matrículas do colaborador: levam à aula e à avaliação final -->
+    <section v-if="matriculas.length" class="cursos-section">
+      <h3>Minhas matrículas</h3>
+      <ul class="lista-matriculas">
+        <li v-for="m in matriculas" :key="m.id">
+          <span>{{ tituloDoCurso(m.cursoId) }}</span>
+          <span :class="['status', m.status.toLowerCase()]">
+            {{ m.status === 'CONCLUIDO' ? `Concluído (nota ${m.notaFinal})` : 'Em andamento' }}
+          </span>
+          <button v-if="m.status !== 'CONCLUIDO'" class="btn-continuar" @click="continuar(m)">Continuar</button>
+        </li>
+      </ul>
+    </section>
 
     <!-- Seção de Cursos -->
     <section class="cursos-section">
@@ -76,7 +92,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { api, alunoLogadoId } from '../services/api'
+
+const router = useRouter()
 
 // Estado reativo inicializado vazio
 const aluno = ref({
@@ -86,60 +105,65 @@ const aluno = ref({
   moedas: 0,
   voucherAtivo: false
 })
-const cursos = ref([
-  { id: 1, titulo: 'Java Spring Boot Avançado', descricao: 'Arquitetura modular, testes e REST APIs com Java.', planoRequerido: 'PREMIUM' },
-  { id: 2, titulo: 'Vue.js 3 com Vite', descricao: 'Criação de SPAs modernas usando Composition API.', planoRequerido: 'BASICO' },
-  { id: 3, titulo: 'CI/CD com Jenkins e Docker', descricao: 'Pipelines automatizados e orquestração de containers.', planoRequerido: 'PREMIUM' },
-  { id: 4, titulo: 'Game Design e Mecânicas de Tempo', descricao: 'Desenvolvimento de jogos inspirados em clássicos de culinária e NES.', planoRequerido: 'BASICO' },
-  { id: 5, titulo: 'Eletrônica e Sistemas Embarcados', descricao: 'Prototipagem de circuitos e computadores de 8-bits.', planoRequerido: 'PREMIUM' }
-])
+const cursos = ref([])
+const matriculas = ref([])
 const carregando = ref(true)
+const mensagemErro = ref('')
 
-// Função que liga o Front-end ao Back-end
+const tituloDoCurso = (cursoId) => cursos.value.find((c) => c.id === cursoId)?.titulo || `Curso #${cursoId}`
+
+// RF01: perfil, catálogo e matrículas vêm do core-service (via gateway)
 const carregarDadosPerfil = async () => {
-  // Vai buscar o ID que guardámos no ecrã de Login (por defeito usa o 1 se não encontrar)
   const id = alunoLogadoId()
-
   try {
-    // Atualiza a variável reativa, o que faz o Vue alterar o HTML automaticamente
-    aluno.value = await api(`/api/alunos/${id}`)
+    const [perfil, catalogo, minhas] = await Promise.all([
+      api(`/api/alunos/${id}`),
+      api('/api/cursos'),
+      api(`/api/matriculas?alunoId=${id}`)
+    ])
+    aluno.value = perfil
+    cursos.value = catalogo
+    matriculas.value = minhas
   } catch (erro) {
     console.error('Erro ao obter perfil:', erro)
-    alert('Erro ao carregar os dados. O gateway e o core-service estão no ar?')
+    mensagemErro.value = 'Erro ao carregar os dados. O gateway e o core-service estão no ar?'
   } finally {
     carregando.value = false
   }
 }
 
 const assinarPlano = async (novoPlano) => {
-  const id = alunoLogadoId()
-
   try {
-    // Fazemos um PUT passando o novoPlano como parâmetro na URL
-    // Atualiza a tela automaticamente com os novos dados devolvidos pelo banco
-    aluno.value = await api(`/api/alunos/${id}/assinatura?novoPlano=${novoPlano}`, { method: 'PUT' })
+    aluno.value = await api(`/api/alunos/${alunoLogadoId()}/assinatura?novoPlano=${novoPlano}`, { method: 'PUT' })
     alert(`Parabéns! Sua assinatura ${novoPlano} foi ativada com sucesso.`)
-
   } catch (erro) {
-    console.error('Erro na assinatura:', erro)
-    alert('Não foi possível processar a assinatura agora.')
+    alert(`Não foi possível processar a assinatura: ${erro.message}`)
   }
 }
 
-const trocarMoedas = () => {
-  // Logica base local (no futuro, isto também chamará um endpoint PUT)
-  if (aluno.value.moedas >= 1) {
-    aluno.value.moedas -= 1
-    aluno.value.creditosCursos += 1
-    alert('Troca realizada com sucesso!')
+const trocarMoedas = async () => {
+  try {
+    aluno.value = await api(`/api/alunos/${alunoLogadoId()}/troca-moedas`, { method: 'POST' })
+    alert('Troca realizada com sucesso! +1 crédito de curso.')
+  } catch (erro) {
+    alert(erro.message)
   }
 }
 
-const matricular = (curso) => {
-  if (curso.planoRequerido === 'PREMIUM') {
-    aluno.value.creditosCursos -= 1
+const matricular = async (curso) => {
+  try {
+    const matricula = await api('/api/matriculas', {
+      method: 'POST',
+      body: { alunoId: alunoLogadoId(), cursoId: curso.id }
+    })
+    router.push({ path: `/aula/${curso.id}`, query: { matricula: matricula.id } })
+  } catch (erro) {
+    alert(`Matrícula não realizada: ${erro.message}`)
   }
-  alert(`Matrícula realizada com sucesso no curso:\n${curso.titulo}`)
+}
+
+const continuar = (matricula) => {
+  router.push({ path: `/aula/${matricula.cursoId}`, query: { matricula: matricula.id } })
 }
 
 // Quando o ecrã for montado, dispara o pedido de dados
@@ -149,6 +173,40 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.mensagem-erro {
+  background: #ffebee;
+  color: #c62828;
+  padding: 0.8rem;
+  border-radius: 6px;
+}
+.lista-matriculas {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.lista-matriculas li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+}
+.lista-matriculas li span:first-child { flex: 1; font-weight: 600; }
+.status.concluido { color: #2e7d32; }
+.status.em_andamento { color: #ef6c00; }
+.btn-continuar {
+  background: #1976d2;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
 /* Adicione estas regras para garantir que o texto não desaparece com a remoção do Dark Mode */
 .sua-classe-do-cartao-branco {
   background-color: #ffffff;
