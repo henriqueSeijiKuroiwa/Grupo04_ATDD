@@ -32,3 +32,14 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Python (serviços FastAPI) ###
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+### Node ###
+node_modules/

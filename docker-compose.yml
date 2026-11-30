@@ -1,38 +1,43 @@
+# Grupo04_ATDD — AF
+# Sobe tudo com UM comando, num clone limpo:  docker compose up --build
+# Todas as variáveis têm valor padrão; o .env é opcional (ver .env.example).
+#
+# Limite de implantação: tudo abaixo roda no mesmo host via Docker Compose.
+# Portas publicadas no host: 5173 (front), 8080 (gateway), 15672 (painel RabbitMQ),
+# 5432 (Postgres) e 5050 (pgAdmin). Os serviços de negócio NÃO publicam porta:
+# o único caminho de entrada da API é o gateway.
+
 services:
+  # ---------------------------------------------------------------- infraestrutura
   postgres:
     image: postgres:16
-    container_name: usuario-postgres
-    hostname: postgres
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-usuario_db}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-usuario_db}"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 15s
     networks:
-      app_net:
-        aliases:
-          - postgres
+      - app_net
 
   pgadmin:
     image: dpage/pgadmin4:9
-    container_name: usuario-pgadmin
-    restart: always
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@grupo04.com.br}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
       PGADMIN_CONFIG_SERVER_MODE: "False"
     ports:
       - "5050:80"
@@ -41,52 +46,81 @@ services:
     networks:
       - app_net
 
-  app:
-    build: . # Compila o Spring Boot
-    container_name: usuario-api-app
-    restart: always
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-grupo04}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-grupo04}
+    ports:
+      - "15672:15672"   # painel de gestão (filas, Ready/Unacked)
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - app_net
+
+  # ---------------------------------------------------------------- aplicação
+  core-service:
+    build: ./core-service
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: postgres
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
-      SPRING_DATASOURCE_USERNAME: ${DB_USER}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-usuario_db}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-postgres}
+    networks:
+      - app_net
+
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    depends_on:
+      - core-service
+    environment:
+      CORE_URL: http://core-service:8081
     ports:
       - "8080:8080"
     networks:
       - app_net
 
   frontend:
-    build:
-      context: ./frontend # Ajuste para o caminho real da pasta do seu Vue.js
-    container_name: usuario-frontend
-    restart: always
-    ports:
-      - "5173:5173"
+    build: ./frontend
+    restart: unless-stopped
     depends_on:
-      - app
+      - gateway
+    environment:
+      API_UPSTREAM: gateway:8080
+    ports:
+      - "5173:80"
     networks:
       - app_net
 
+  # Testes E2E (opcional, não sobe por padrão): docker compose --profile e2e up cypress
   cypress:
-    image: cypress/included:13.6.0 # Imagem oficial do Cypress
-    container_name: usuario-cypress
-    profiles: ["e2e"] # Impede que arranque por defeito com os outros serviços
+    image: cypress/included:13.6.0
+    profiles: ["e2e"]
     depends_on:
       - frontend
     environment:
-      - CYPRESS_baseUrl=http://frontend:5173
+      - CYPRESS_baseUrl=http://frontend
     working_dir: /e2e
     volumes:
-      - ./frontend:/e2e # Mapeia a pasta onde estão os ficheiros cypress/e2e
+      - ./frontend:/e2e
     networks:
       - app_net
 
 volumes:
   postgres_data:
   pgadmin_data:
+  rabbitmq_data:
 
 networks:
   app_net:
