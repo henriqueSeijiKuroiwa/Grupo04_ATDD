@@ -17,7 +17,7 @@
 		<java.version>17</java.version>
 		<jacoco.version>0.8.13</jacoco.version>
 		<!-- Cobertura mínima de linhas exigida pelo `mvn verify` -->
-		<jacoco.minimo.linhas>0.55</jacoco.minimo.linhas>
+		<jacoco.minimo.linhas>0.90</jacoco.minimo.linhas>
 	</properties>
 	<dependencies>
 		<dependency>
