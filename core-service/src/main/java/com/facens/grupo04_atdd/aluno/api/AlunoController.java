@@ -1,43 +1,46 @@
 package com.facens.grupo04_atdd.aluno.api;
 
-import com.facens.grupo04_atdd.aluno.domain.Aluno;
-import com.facens.grupo04_atdd.aluno.internal.persistence.AlunoRepository;
-import org.springframework.http.ResponseEntity;
+import com.facens.grupo04_atdd.aluno.application.AlunoService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
+/** RF01: cadastro e consulta de colaboradores (no domínio do projeto, "Aluno"). */
 @RestController
 @RequestMapping("/api/alunos")
-@CrossOrigin(origins = "*") // Permite que o Vue.js aceda a esta API
 public class AlunoController {
 
-    private final AlunoRepository alunoRepository;
+    private final AlunoService alunoService;
 
-    public AlunoController(AlunoRepository alunoRepository) {
-        this.alunoRepository = alunoRepository;
+    public AlunoController(AlunoService alunoService) {
+        this.alunoService = alunoService;
+    }
+
+    @GetMapping
+    public List<AlunoResponseDTO> listar() {
+        return alunoService.listar().stream().map(AlunoResponseDTO::de).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Aluno> obterPerfil(@PathVariable Long id) {
-        return alunoRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public AlunoResponseDTO obterPerfil(@PathVariable Long id) {
+        return AlunoResponseDTO.de(alunoService.buscar(id));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public AlunoResponseDTO cadastrar(@RequestBody @Valid AlunoRequestDTO request) {
+        return AlunoResponseDTO.de(alunoService.cadastrar(request.nome()));
     }
 
     @PutMapping("/{id}/assinatura")
-    public ResponseEntity<Aluno> assinarPlano(@PathVariable Long id, @RequestParam String novoPlano) {
-        return alunoRepository.findById(id).map(aluno -> {
+    public AlunoResponseDTO assinarPlano(@PathVariable Long id, @RequestParam String novoPlano) {
+        return AlunoResponseDTO.de(alunoService.assinarPlano(id, novoPlano));
+    }
 
-            aluno.setPlano(novoPlano.toUpperCase());
-
-            // Regra de negócio: Se assinou o básico pela primeira vez, ganha os créditos iniciais
-            if ("BASICO".equalsIgnoreCase(novoPlano) && aluno.getCreditosCursos() == 0) {
-                aluno.setCreditosCursos(3);
-            }
-
-            // Salva a alteração no PostgreSQL
-            Aluno alunoAtualizado = alunoRepository.save(aluno);
-
-            return ResponseEntity.ok(alunoAtualizado);
-        }).orElse(ResponseEntity.notFound().build());
+    @PostMapping("/{id}/troca-moedas")
+    public AlunoResponseDTO trocarMoedasPorCurso(@PathVariable Long id) {
+        return AlunoResponseDTO.de(alunoService.trocarMoedasPorCurso(id));
     }
 }
