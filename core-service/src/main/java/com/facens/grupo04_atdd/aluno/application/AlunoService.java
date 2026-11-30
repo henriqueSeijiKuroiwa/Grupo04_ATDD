@@ -37,6 +37,11 @@ public class AlunoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado"));
     }
 
+    @Transactional(readOnly = true)
+    public boolean existe(Long alunoId) {
+        return alunoId != null && alunoRepository.existsById(alunoId);
+    }
+
     /** RF01: cadastra um colaborador no plano básico, com os créditos iniciais. */
     @Transactional
     public Aluno cadastrar(String nome) {

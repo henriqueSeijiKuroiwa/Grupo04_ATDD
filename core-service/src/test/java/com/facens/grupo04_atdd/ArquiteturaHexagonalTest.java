@@ -21,7 +21,7 @@ class ArquiteturaHexagonalTest {
     private static final Path RAIZ = Path.of("src/main/java/com/facens/grupo04_atdd");
 
     /** Módulos organizados em ports & adapters. */
-    private static final List<String> MODULOS_HEXAGONAIS = List.of("classificacao");
+    private static final List<String> MODULOS_HEXAGONAIS = List.of("classificacao", "treinamento");
 
     private static final List<String> IMPORTS_PROIBIDOS = List.of(
             "import org.springframework",
