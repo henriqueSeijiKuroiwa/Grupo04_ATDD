@@ -64,6 +64,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { api } from '../services/api'
 
 const ranking = ref([])
 const carregando = ref(true)
@@ -73,14 +74,7 @@ const erro = ref(null)
 const buscarRanking = async () => {
   try {
     carregando.value = true
-    // Substitua a URL base pela configurada no seu Axios se estiver usando (ex: api.get('/api/ranking'))
-    const resposta = await fetch('http://localhost:8080/api/ranking?limite=10')
-
-    if (!resposta.ok) {
-      throw new Error('Falha ao carregar o ranking da API')
-    }
-
-    ranking.value = await resposta.json()
+    ranking.value = await api('/api/ranking?limite=10')
   } catch (err) {
     erro.value = 'Não foi possível conectar ao servidor para carregar o ranking.'
     console.error(err)

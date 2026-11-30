@@ -1,23 +1,16 @@
-# 1. Utiliza uma imagem oficial e leve do Node.js
-FROM node:20-alpine
-
-# 2. Define a pasta de trabalho dentro do contentor
+# frontend: Vue 3 + Vite — multi-stage
+# 1) build de produção com Node 22 (o package.json exige Node >= 22.18)
+FROM node:22-alpine AS build
 WORKDIR /app
-
-# 3. Copia apenas os ficheiros de dependências primeiro
-# (Isto otimiza a cache do Docker, evitando reinstalar tudo se o código mudar)
 COPY package*.json ./
-
-# 4. Instala as dependências do projeto
-RUN npm install
-
-# 5. Copia o resto dos ficheiros do front-end para o contentor
+RUN npm ci
 COPY . .
+RUN npm run build
 
-# 6. Expõe a porta padrão que o Vite utiliza
-EXPOSE 5173
-
-# 7. Inicia o servidor de desenvolvimento.
-# O parâmetro "--host" é obrigatório no Docker para que o Vite
-# fique acessível externamente (fora do contentor).
-CMD ["npm", "run", "dev", "--", "--host"]
+# 2) Nginx serve os arquivos estáticos e repassa /api/ para o gateway
+FROM nginx:1.27-alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+# O template é processado pelo entrypoint do Nginx (envsubst de ${API_UPSTREAM})
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+ENV API_UPSTREAM=gateway:8080
+EXPOSE 80
