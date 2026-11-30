@@ -65,6 +65,24 @@ services:
     networks:
       - app_net
 
+  # ---------------------------------------------------------------- serviços de IA
+  # RF02: inferência de competência. Interno (sem porta publicada): só o core chama.
+  ml-service:
+    build: ./ml-service
+    restart: unless-stopped
+    environment:
+      MODEL_PATH: /models/competencia.joblib
+    volumes:
+      - ml_models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - app_net
+
   # ---------------------------------------------------------------- aplicação
   core-service:
     build: ./core-service
@@ -76,6 +94,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-usuario_db}
       SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-postgres}
+      # RF02: o core NÃO depende do ml-service para subir (RNF04); se o ML cair, responde 503
+      ML_URL: http://ml-service:8000
     networks:
       - app_net
 
@@ -118,6 +138,7 @@ services:
       - app_net
 
 volumes:
+  ml_models:       # modelo treinado (compartilhado com o ml-worker do RF05)
   postgres_data:
   pgadmin_data:
   rabbitmq_data:

@@ -20,7 +20,8 @@ const router = useRouter()
 // Cada requisito acrescenta aqui o item da sua tela
 const menu = [
   { to: '/cursos', rotulo: 'Cursos' },
-  { to: '/ranking', rotulo: 'Ranking' }
+  { to: '/ranking', rotulo: 'Ranking' },
+  { to: '/competencia', rotulo: 'Meu nível (ML)' }
 ]
 
 // Recalcula ao trocar de rota (o login grava o id no localStorage)

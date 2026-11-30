@@ -4,6 +4,7 @@ import PlanosCursosView from '../views/PlanosCursosView.vue'
 import AulaView from '../views/AulaView.vue'
 import AvaliacaoView from '../views/AvaliacaoView.vue'
 import RankingView from '../views/RankingView.vue'
+import CompetenciaView from '../views/CompetenciaView.vue'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,7 +13,8 @@ const router = createRouter({
         { path: '/cursos', name: 'cursos', component: PlanosCursosView },
         { path: '/aula/:id', name: 'aula', component: AulaView },
         { path: '/avaliacao/:matriculaId', name: 'avaliacao', component: AvaliacaoView },
-        { path: '/ranking', name: 'ranking', component: RankingView }
+        { path: '/ranking', name: 'ranking', component: RankingView },
+        { path: '/competencia', name: 'competencia', component: CompetenciaView }
     ]
 })
 
