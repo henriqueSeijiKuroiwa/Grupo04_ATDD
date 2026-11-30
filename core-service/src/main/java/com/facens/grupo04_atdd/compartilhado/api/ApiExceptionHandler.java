@@ -20,6 +20,11 @@ public class ApiExceptionHandler {
         return responder(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(ServicoIndisponivelException.class)
+    public ResponseEntity<ErroResponse> servicoIndisponivel(ServicoIndisponivelException ex) {
+        return responder(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ErroResponse> regraDeNegocio(IllegalStateException ex) {
         return responder(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
