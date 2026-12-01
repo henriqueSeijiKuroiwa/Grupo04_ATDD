@@ -2,6 +2,7 @@ package com.facens.grupo04_atdd.gamificacao.application;
 
 import com.facens.grupo04_atdd.aluno.domain.Aluno;
 import com.facens.grupo04_atdd.aluno.internal.persistence.AlunoRepository;
+import com.facens.grupo04_atdd.compartilhado.api.RecursoNaoEncontradoException;
 import com.facens.grupo04_atdd.gamificacao.api.CursoConcluidoEvent;
 import com.facens.grupo04_atdd.gamificacao.domain.Badge;
 import com.facens.grupo04_atdd.gamificacao.internal.persistence.BadgeRepository;
@@ -27,7 +28,7 @@ public class GamificacaoService {
     @Transactional
     public void processarGamificacaoDeCurso(CursoConcluidoEvent event) {
         Aluno aluno = alunoRepository.findById(event.alunoId())
-                .orElseThrow(() -> new RuntimeException("Aluno não encontrado na gamificação"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado na gamificação"));
 
         // 1. Calcular e atribuir pontos
         int pontosGanhos = 50; // Pontos base por terminar um curso

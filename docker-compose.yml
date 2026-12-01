@@ -65,6 +65,47 @@ services:
     networks:
       - app_net
 
+  # ---------------------------------------------------------------- serviços de IA
+  # RF02: inferência de competência. Interno (sem porta publicada): só o core chama.
+  ml-service:
+    build: ./ml-service
+    restart: unless-stopped
+    environment:
+      MODEL_PATH: /models/competencia.joblib
+    volumes:
+      - ml_models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - app_net
+
+  # RF05: consome ml.training.requests, retreina e publica em ml.training.results.
+  # Mesma imagem do ml-service, outro comando. Para a demo do RNF02:
+  #   docker compose stop ml-worker  → pedidos acumulam na fila (painel :15672)
+  #   docker compose start ml-worker → fila esvazia e o status vira CONCLUIDO
+  ml-worker:
+    build: ./ml-service
+    command: ["python", "-m", "app.worker"]
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      MODEL_PATH: /models/competencia.joblib
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: ${RABBITMQ_USER:-grupo04}
+      RABBIT_PASSWORD: ${RABBITMQ_PASSWORD:-grupo04}
+      # Só para a demonstração: deixa o EM_ANDAMENTO visível no front
+      ML_TREINO_ATRASO_SEGUNDOS: ${ML_TREINO_ATRASO_SEGUNDOS:-8}
+    volumes:
+      - ml_models:/models
+    networks:
+      - app_net
+
   # ---------------------------------------------------------------- aplicação
   core-service:
     build: ./core-service
@@ -76,6 +117,13 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-usuario_db}
       SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-postgres}
+      # RF02: o core NÃO depende do ml-service para subir (RNF04); se o ML cair, responde 503
+      ML_URL: http://ml-service:8000
+      # RF05: o core é o PUBLICADOR dos pedidos de treinamento (RNF02) e consome os resultados.
+      # Também não depende do RabbitMQ para subir: o listener reconecta e o agendador reenvia.
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-grupo04}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-grupo04}
     networks:
       - app_net
 
@@ -118,6 +166,7 @@ services:
       - app_net
 
 volumes:
+  ml_models:       # modelo treinado (compartilhado com o ml-worker do RF05)
   postgres_data:
   pgadmin_data:
   rabbitmq_data:

@@ -15,7 +15,7 @@
 
     <footer class="aula-footer">
       <p>Já concluiu o conteúdo? Faça a avaliação para garantir seus pontos e badges!</p>
-      <button @click="irParaAvaliacao" class="btn-avaliar">
+      <button @click="irParaAvaliacao" class="btn-avaliar" :disabled="!route.query.matricula">
         Ir para a Avaliação Final
       </button>
     </footer>
@@ -37,9 +37,8 @@ const voltar = () => {
 }
 
 const irParaAvaliacao = () => {
-  // Para testar o endpoint de finalizar curso gerado anteriormente,
-  // estamos simulando que o aluno está na matrícula de ID 1.
-  router.push('/avaliacao/1')
+  // A matrícula vem da tela de cursos (?matricula=ID)
+  router.push(`/avaliacao/${route.query.matricula}`)
 }
 </script>
 

@@ -43,6 +43,7 @@ public class RankingController {
 
         return new RankingResponseDTO(
                 aluno.getId(),
+                aluno.getNome(),
                 aluno.getPlano(),
                 aluno.getPontosRanking(),
                 nomeBadges

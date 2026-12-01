@@ -2,6 +2,7 @@ package com.facens.grupo04_atdd.curso.application;
 
 import com.facens.grupo04_atdd.aluno.domain.Aluno;
 import com.facens.grupo04_atdd.aluno.internal.persistence.AlunoRepository;
+import com.facens.grupo04_atdd.compartilhado.api.RecursoNaoEncontradoException;
 import com.facens.grupo04_atdd.curso.domain.Curso;
 import com.facens.grupo04_atdd.curso.domain.Matricula;
 import com.facens.grupo04_atdd.curso.internal.persistence.CursoRepository;
@@ -11,8 +12,14 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class MatriculaService {
+
+    /** Regra da AC1 (BDD): média MAIOR OU IGUAL a 7,0 dá direito a +3 cursos. */
+    static final double MEDIA_PARA_BONUS = 7.0;
+    static final int CREDITOS_DE_BONUS = 3;
 
     private final CursoRepository cursoRepository;
     private final MatriculaRepository matriculaRepository;
@@ -29,7 +36,7 @@ public class MatriculaService {
     @Transactional
     public Matricula finalizarCurso(Long matriculaId, Double notaFinal) {
         Matricula matricula = matriculaRepository.findById(matriculaId)
-                .orElseThrow(() -> new RuntimeException("Matrícula não encontrada"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Matrícula não encontrada"));
 
         if ("CONCLUIDO".equals(matricula.getStatus())) {
             throw new IllegalStateException("Curso já foi finalizado.");
@@ -41,9 +48,9 @@ public class MatriculaService {
         Aluno aluno = matricula.getAluno();
         aluno.incrementarCursosConcluidos();
 
-        // Regra 3: Média acima de 7.0 dá direito a 3 novos cursos
-        if (notaFinal > 7.0) {
-            aluno.adicionarCreditosCursos(3);
+        // Regra 2 (BDD da AC1): média maior ou igual a 7,0 dá direito a 3 novos cursos
+        if (notaFinal >= MEDIA_PARA_BONUS) {
+            aluno.adicionarCreditosCursos(CREDITOS_DE_BONUS);
         }
 
         // Regra 5: 12 cursos concluidos = Plano Premium + Voucher + 3 moedas
@@ -53,15 +60,18 @@ public class MatriculaService {
             aluno.setVoucherAtivo(true);
         }
 
-        eventPublisher.publishEvent(new CursoConcluidoEvent(aluno.getId(), notaFinal, aluno.getCursosConcluidos()));
+        // Salva ANTES de publicar: o listener da gamificação lê o estado já persistido
+        // (mesma ordem exigida no RF05, em que o evento vai para o RabbitMQ).
         alunoRepository.save(aluno);
-        return matriculaRepository.save(matricula);
+        Matricula salva = matriculaRepository.save(matricula);
+        eventPublisher.publishEvent(new CursoConcluidoEvent(aluno.getId(), notaFinal, aluno.getCursosConcluidos()));
+        return salva;
     }
 
     @Transactional
     public Matricula matricular(Long alunoId, Long cursoId) {
         Aluno aluno = alunoRepository.findById(alunoId)
-                .orElseThrow(() -> new RuntimeException("Aluno não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado"));
 
         // Bloqueia quem não assinou nada
         if ("NENHUM".equals(aluno.getPlano())) {
@@ -69,7 +79,7 @@ public class MatriculaService {
         }
 
         Curso curso = cursoRepository.findById(cursoId)
-                .orElseThrow(() -> new RuntimeException("Curso não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Curso não encontrado"));
 
         // Regra: Apenas cursos PREMIUM consomem créditos
         if ("PREMIUM".equals(curso.getPlanoRequerido())) {
@@ -89,5 +99,10 @@ public class MatriculaService {
         matricula.setStatus("EM_ANDAMENTO");
 
         return matriculaRepository.save(matricula);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Matricula> listarPorAluno(Long alunoId) {
+        return matriculaRepository.findByAlunoIdOrderByIdAsc(alunoId);
     }
 }

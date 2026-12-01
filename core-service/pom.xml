@@ -17,7 +17,7 @@
 		<java.version>17</java.version>
 		<jacoco.version>0.8.13</jacoco.version>
 		<!-- Cobertura mínima de linhas exigida pelo `mvn verify` -->
-		<jacoco.minimo.linhas>0.55</jacoco.minimo.linhas>
+		<jacoco.minimo.linhas>0.90</jacoco.minimo.linhas>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -35,6 +35,11 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<!-- RF05: RabbitMQ (publica pedidos de treinamento e consome resultados) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-amqp</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
