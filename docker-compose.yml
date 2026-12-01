@@ -128,6 +128,8 @@ services:
       # ":-" troca vazio por sem-chave (o Spring AI não aceita chave vazia na subida)
       OPENAI_API_KEY: ${OPENAI_API_KEY:-sem-chave}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      # Provedor compatível com a API da OpenAI (padrão: a própria OpenAI)
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com}
       CORE_URL: http://core-service:8081
       KNOWLEDGE_URL: http://knowledge-service:8000
       # RF04: ações propostas pelo agente (tabela própria ia_acao_proposta)
