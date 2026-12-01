@@ -8,8 +8,8 @@ orientar a aprendizagem com um **agente que só age com autorização do usuári
 
 | Integrante | RA | GitHub | Papel |
 | --- | --- | --- | --- |
-| Henrique Seiji Kuroiwa | [RA] | [@henriqueSeijiKuroiwa](https://github.com/henriqueSeijiKuroiwa) | Tech lead · RF03, RF04 |
-| Luiz Zocca | [RA] | [@luizocca](https://github.com/luizocca) | Desenvolvedor · RF02, RF05, base |
+| Henrique Seiji Kuroiwa | 236060 | [@henriqueSeijiKuroiwa](https://github.com/henriqueSeijiKuroiwa) | Tech lead · RF03, RF04 |
+| Luiz Zocca | 235623 | [@luizocca](https://github.com/luizocca) | Desenvolvedor · RF02, RF05, base |
 
 ---
 
