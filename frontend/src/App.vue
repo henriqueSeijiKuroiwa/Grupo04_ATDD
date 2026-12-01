@@ -23,7 +23,8 @@ const menu = [
   { to: '/ranking', rotulo: 'Ranking' },
   { to: '/competencia', rotulo: 'Meu nível (ML)' },
   { to: '/treinamentos', rotulo: 'Treinamentos' },
-  { to: '/recomendacoes', rotulo: 'Recomendações (RAG)' }
+  { to: '/recomendacoes', rotulo: 'Recomendações (RAG)' },
+  { to: '/assistente', rotulo: 'Assistente (agente)' }
 ]
 
 // Recalcula ao trocar de rota (o login grava o id no localStorage)
