@@ -139,4 +139,13 @@ class AlunoServiceTest {
     void deveRejeitarPlanoNulo() {
         assertThrows(IllegalArgumentException.class, () -> alunoService.assinarPlano(1L, null));
     }
+
+    @Test
+    void deveInformarSeColaboradorExiste() {
+        when(alunoRepository.existsById(2L)).thenReturn(true);
+
+        assertTrue(alunoService.existe(2L));
+        assertFalse(alunoService.existe(3L));
+        assertFalse(alunoService.existe(null));
+    }
 }
