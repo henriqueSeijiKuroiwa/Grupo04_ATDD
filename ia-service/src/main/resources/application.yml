@@ -15,6 +15,15 @@ spring:
           temperature: 0.2
     retry:
       max-attempts: 2
+  # RF04: tabela própria (ia_acao_proposta) no Postgres compartilhado; o core não a acessa
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/usuario_db}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
   http:
     client:
       connect-timeout: 5s
