@@ -71,7 +71,9 @@ docker compose up --build
 
 Não é preciso rodar Maven/npm antes nem criar `.env`: os Dockerfiles compilam tudo e todas as
 variáveis têm valor padrão. O `.env` é **opcional** — copie `.env.example` para `.env` apenas para
-ligar a IA generativa (`OPENAI_API_KEY=...`). **Sem a chave o sistema sobe normalmente**: a
+ligar a IA generativa (`OPENAI_API_KEY=...`). Qualquer API compatível com a da OpenAI serve —
+por exemplo a **Groq**, gratuita: `OPENAI_BASE_URL=https://api.groq.com/openai` e
+`OPENAI_MODEL=llama-3.3-70b-versatile` (ver `.env.example`). **Sem a chave o sistema sobe normalmente**: a
 recomendação usa só os documentos e o assistente responde com mensagem amigável.
 
 | URL | O quê |
@@ -377,7 +379,8 @@ ChatModel falso para o Spring AI e testes que garantem a regra hexagonal.
   acurácia exibida não vale para dados reais.
 - **RAG simples:** recuperação por TF-IDF sobre 10 documentos em JSON, sem embeddings, sem banco
   vetorial e sem avaliação de qualidade (ex.: RAGAS).
-- **IA generativa depende de chave e créditos da OpenAI:** sem chave, a recomendação usa só os
+- **IA generativa depende de uma chave de LLM** (OpenAI ou provedor compatível, como a Groq,
+  que tem plano gratuito com limite de uso): sem chave, a recomendação usa só os
   documentos e o assistente fica desligado.
 - **Mensageria sem DLQ:** mensagens inválidas são descartadas e registradas em log, mas não vão
   para uma *dead-letter queue*; o reenvio do core é *at-least-once* (um treino pode, raramente,

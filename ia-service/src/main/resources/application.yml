@@ -9,6 +9,8 @@ spring:
       # Sem chave o serviço SOBE: "sem-chave" desliga a IA generativa (ver OrientacaoConfig).
       # Nunca coloque a chave aqui; use a variável de ambiente OPENAI_API_KEY.
       api-key: ${OPENAI_API_KEY:sem-chave}
+      # Qualquer API compatível com a da OpenAI (ex.: Groq, gratuita: https://api.groq.com/openai)
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
       chat:
         options:
           model: ${OPENAI_MODEL:gpt-4o-mini}
