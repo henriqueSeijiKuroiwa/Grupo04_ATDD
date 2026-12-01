@@ -1,0 +1,101 @@
+[
+  {
+    "id": "DOC-01",
+    "titulo": "Política de Formação Continuada",
+    "fonte": "Política de Formação Continuada 2026, seção 2",
+    "tipo": "politica",
+    "cursos": [],
+    "texto": "Todo colaborador deve manter um plano de desenvolvimento individual. A empresa oferece cursos da assinatura básica e cursos premium pagos com créditos. Recomendações devem priorizar a trilha da área do colaborador e o seu nível de competência atual."
+  },
+  {
+    "id": "DOC-02",
+    "titulo": "Recomendação para colaboradores iniciantes",
+    "fonte": "Política de Formação Continuada 2026, seção 4.1",
+    "tipo": "politica",
+    "cursos": [
+      2,
+      4
+    ],
+    "texto": "Colaboradores de nível iniciante devem começar por cursos da assinatura básica, como Vue.js 3 com Vite e Game Design e Mecânicas de Tempo, que exercitam lógica e programação com retorno visual rápido."
+  },
+  {
+    "id": "DOC-09",
+    "titulo": "Recomendação para colaboradores intermediários",
+    "fonte": "Política de Formação Continuada 2026, seção 4.2",
+    "tipo": "politica",
+    "cursos": [
+      1,
+      3
+    ],
+    "texto": "Colaboradores de nível intermediário devem aprofundar back-end e entrega de software com Java Spring Boot Avançado e CI/CD com Jenkins e Docker, usando créditos de cursos premium."
+  },
+  {
+    "id": "DOC-10",
+    "titulo": "Recomendação para colaboradores avançados",
+    "fonte": "Política de Formação Continuada 2026, seção 4.3",
+    "tipo": "politica",
+    "cursos": [
+      5
+    ],
+    "texto": "Colaboradores de nível avançado devem buscar especialização em Eletrônica e Sistemas Embarcados e participar de projetos reais com voucher."
+  },
+  {
+    "id": "DOC-03",
+    "titulo": "Trilha de Desenvolvimento Back-end",
+    "fonte": "Catálogo de Trilhas 2026, trilha Back-end",
+    "tipo": "trilha",
+    "cursos": [
+      1,
+      3
+    ],
+    "texto": "A trilha back-end forma profissionais em APIs REST, arquitetura modular, testes automatizados e mensageria. O curso Java Spring Boot Avançado é o núcleo da trilha, seguido por CI/CD com Jenkins e Docker para entrega contínua. Indicada para nível intermediário e avançado."
+  },
+  {
+    "id": "DOC-04",
+    "titulo": "Trilha de Desenvolvimento Front-end",
+    "fonte": "Catálogo de Trilhas 2026, trilha Front-end",
+    "tipo": "trilha",
+    "cursos": [
+      2
+    ],
+    "texto": "A trilha front-end ensina interfaces web, componentes, SPA e consumo de APIs. O curso Vue.js 3 com Vite com Composition API é a porta de entrada, recomendado para iniciantes em desenvolvimento web."
+  },
+  {
+    "id": "DOC-05",
+    "titulo": "Trilha DevOps e Entrega Contínua",
+    "fonte": "Catálogo de Trilhas 2026, trilha DevOps",
+    "tipo": "trilha",
+    "cursos": [
+      3
+    ],
+    "texto": "A trilha DevOps cobre pipelines automatizados, integração contínua, containers Docker, orquestração e observabilidade. O curso CI/CD com Jenkins e Docker é obrigatório para quem atua com implantação e qualidade de software."
+  },
+  {
+    "id": "DOC-06",
+    "titulo": "Trilha Jogos e Interatividade",
+    "fonte": "Catálogo de Trilhas 2026, trilha Jogos",
+    "tipo": "trilha",
+    "cursos": [
+      4
+    ],
+    "texto": "A trilha de jogos trabalha lógica, mecânicas de tempo, game design e prototipagem rápida. Game Design e Mecânicas de Tempo é recomendado para iniciantes que querem praticar lógica de programação de forma lúdica."
+  },
+  {
+    "id": "DOC-07",
+    "titulo": "Trilha Sistemas Embarcados e IoT",
+    "fonte": "Catálogo de Trilhas 2026, trilha Embarcados",
+    "tipo": "trilha",
+    "cursos": [
+      5
+    ],
+    "texto": "A trilha de sistemas embarcados aborda eletrônica digital, microcontroladores, circuitos e computadores de 8 bits. Eletrônica e Sistemas Embarcados é indicado para colaboradores avançados que atuarão com hardware e internet das coisas."
+  },
+  {
+    "id": "DOC-08",
+    "titulo": "Norma de uso de IA e proteção de dados",
+    "fonte": "Norma Interna de IA e LGPD, artigo 5",
+    "tipo": "politica",
+    "cursos": [],
+    "texto": "Assistentes e agentes de IA só podem consultar dados do próprio colaborador, sem nome, e-mail ou documentos pessoais. Ações que alteram dados, como matrícula em curso ou agendamento, exigem autorização explícita do colaborador antes de serem executadas."
+  }
+]
