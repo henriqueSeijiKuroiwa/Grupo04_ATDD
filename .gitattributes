@@ -1,2 +1,10 @@
-/mvnw text eol=lf
+# Arquivos de texto sempre com LF (scripts, Dockerfiles, templates do Nginx e
+# código rodam em containers Linux). Só os scripts do Windows usam CRLF.
+* text=auto eol=lf
 *.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.pdf binary
+*.jar binary

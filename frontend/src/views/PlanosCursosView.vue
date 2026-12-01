@@ -76,6 +76,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { api, alunoLogadoId } from '../services/api'
 
 // Estado reativo inicializado vazio
 const aluno = ref({
@@ -97,35 +98,26 @@ const carregando = ref(true)
 // Função que liga o Front-end ao Back-end
 const carregarDadosPerfil = async () => {
   // Vai buscar o ID que guardámos no ecrã de Login (por defeito usa o 1 se não encontrar)
-  const id = localStorage.getItem('alunoId') || 1
+  const id = alunoLogadoId()
 
   try {
-    const resposta = await fetch(`http://localhost:8080/api/alunos/${id}`)
-    if (!resposta.ok) throw new Error('Falha na comunicação com a API')
-
     // Atualiza a variável reativa, o que faz o Vue alterar o HTML automaticamente
-    aluno.value = await resposta.json()
+    aluno.value = await api(`/api/alunos/${id}`)
   } catch (erro) {
     console.error('Erro ao obter perfil:', erro)
-    alert('Erro ao carregar os dados. O servidor Spring Boot está a correr?')
+    alert('Erro ao carregar os dados. O gateway e o core-service estão no ar?')
   } finally {
     carregando.value = false
   }
 }
 
 const assinarPlano = async (novoPlano) => {
-  const id = localStorage.getItem('alunoId') || 1
+  const id = alunoLogadoId()
 
   try {
     // Fazemos um PUT passando o novoPlano como parâmetro na URL
-    const resposta = await fetch(`http://localhost:8080/api/alunos/${id}/assinatura?novoPlano=${novoPlano}`, {
-      method: 'PUT'
-    })
-
-    if (!resposta.ok) throw new Error('Falha ao processar a assinatura.')
-
     // Atualiza a tela automaticamente com os novos dados devolvidos pelo banco
-    aluno.value = await resposta.json()
+    aluno.value = await api(`/api/alunos/${id}/assinatura?novoPlano=${novoPlano}`, { method: 'PUT' })
     alert(`Parabéns! Sua assinatura ${novoPlano} foi ativada com sucesso.`)
 
   } catch (erro) {
