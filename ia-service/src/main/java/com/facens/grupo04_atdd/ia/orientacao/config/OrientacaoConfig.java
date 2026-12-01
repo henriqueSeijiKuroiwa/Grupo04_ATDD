@@ -1,8 +1,15 @@
 package com.facens.grupo04_atdd.ia.orientacao.config;
 
+import com.facens.grupo04_atdd.ia.orientacao.adapter.out.ai.AgenteDesligado;
 import com.facens.grupo04_atdd.ia.orientacao.adapter.out.ai.GeradorDesligado;
+import com.facens.grupo04_atdd.ia.orientacao.adapter.out.ai.SpringAiAgenteAdapter;
 import com.facens.grupo04_atdd.ia.orientacao.adapter.out.ai.SpringAiGeradorDeRecomendacao;
 import com.facens.grupo04_atdd.ia.orientacao.adapter.out.core.CoreServiceAdapter;
+import com.facens.grupo04_atdd.ia.orientacao.adapter.out.core.ExecutorDeAcoesAdapter;
+import com.facens.grupo04_atdd.ia.orientacao.application.port.out.AcaoRepository;
+import com.facens.grupo04_atdd.ia.orientacao.application.port.out.AgenteDeIa;
+import com.facens.grupo04_atdd.ia.orientacao.application.port.out.ExecutorDeAcoes;
+import com.facens.grupo04_atdd.ia.orientacao.application.service.AgenteService;
 import com.facens.grupo04_atdd.ia.orientacao.adapter.out.knowledge.KnowledgeHttpAdapter;
 import com.facens.grupo04_atdd.ia.orientacao.application.port.out.BuscaDocumentos;
 import com.facens.grupo04_atdd.ia.orientacao.application.port.out.GeradorDeRecomendacao;
@@ -15,7 +22,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
+import java.time.Clock;
 import java.time.Duration;
+import java.util.UUID;
 import java.util.Set;
 
 /** Composição do módulo hexagonal de orientação: liga portas e adapters. */
@@ -59,5 +68,28 @@ public class OrientacaoConfig {
     RecomendacaoService recomendacaoService(CoreServiceAdapter core, BuscaDocumentos busca,
                                             GeradorDeRecomendacao gerador) {
         return new RecomendacaoService(core, busca, core, gerador);
+    }
+
+    // ------------------------------------------------------------ RF04: agente com autorização
+
+    @Bean
+    ExecutorDeAcoes executorDeAcoes(RestClient.Builder builder, @Value("${core.url}") String url) {
+        return new ExecutorDeAcoesAdapter(cliente(builder, url, Duration.ofSeconds(5)));
+    }
+
+    @Bean
+    AgenteDeIa agenteDeIa(@Value("${spring.ai.openai.api-key:}") String chave,
+                          ObjectProvider<ChatClient.Builder> chatClient,
+                          CoreServiceAdapter core, BuscaDocumentos busca) {
+        return chaveConfigurada(chave)
+                ? new SpringAiAgenteAdapter(chatClient.getObject().build(), core, busca, core)
+                : new AgenteDesligado();
+    }
+
+    @Bean
+    AgenteService agenteService(AgenteDeIa agente, CoreServiceAdapter core, AcaoRepository acoes,
+                                ExecutorDeAcoes executor) {
+        return new AgenteService(agente, core, core, acoes, executor,
+                () -> UUID.randomUUID().toString(), Clock.systemUTC());
     }
 }

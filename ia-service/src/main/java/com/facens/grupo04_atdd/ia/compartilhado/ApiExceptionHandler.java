@@ -27,6 +27,11 @@ public class ApiExceptionHandler {
         return responder(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
     }
 
+    @ExceptionHandler(com.facens.grupo04_atdd.ia.orientacao.application.port.out.AcaoEmConflitoException.class)
+    public ResponseEntity<ErroResponse> conflito(RuntimeException ex) {
+        return responder(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ErroResponse> regraDeNegocio(IllegalStateException ex) {
         return responder(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());

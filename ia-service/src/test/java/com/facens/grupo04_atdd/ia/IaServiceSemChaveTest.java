@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Requisito do projeto: o ia-service SOBE sem OPENAI_API_KEY e desliga só a IA generativa. */
 @SpringBootTest(properties = "spring.ai.openai.api-key=sem-chave")
+@org.springframework.test.context.ActiveProfiles("test")
 class IaServiceSemChaveTest {
 
     @Autowired
