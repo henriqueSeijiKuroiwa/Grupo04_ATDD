@@ -1,0 +1,32 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ia-service
+  ai:
+    openai:
+      # Sem chave o serviço SOBE: "sem-chave" desliga a IA generativa (ver OrientacaoConfig).
+      # Nunca coloque a chave aqui; use a variável de ambiente OPENAI_API_KEY.
+      api-key: ${OPENAI_API_KEY:sem-chave}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:gpt-4o-mini}
+          temperature: 0.2
+    retry:
+      max-attempts: 2
+  http:
+    client:
+      connect-timeout: 5s
+      read-timeout: 60s
+
+core:
+  url: ${CORE_URL:http://localhost:8081}
+knowledge:
+  url: ${KNOWLEDGE_URL:http://localhost:8000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

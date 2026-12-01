@@ -106,6 +106,33 @@ services:
     networks:
       - app_net
 
+  # RF03: recuperação de documentos institucionais (TF-IDF). Interno: só o ia-service chama.
+  knowledge-service:
+    build: ./knowledge-service
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    networks:
+      - app_net
+
+  # RF03/RF04: IA generativa com Spring AI. Sobe SEM chave (IA generativa desligada,
+  # recomendação só pelos documentos). Para ligar: OPENAI_API_KEY no .env.
+  ia-service:
+    build: ./ia-service
+    restart: unless-stopped
+    environment:
+      # ":-" troca vazio por sem-chave (o Spring AI não aceita chave vazia na subida)
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-sem-chave}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      CORE_URL: http://core-service:8081
+      KNOWLEDGE_URL: http://knowledge-service:8000
+    networks:
+      - app_net
+
   # ---------------------------------------------------------------- aplicação
   core-service:
     build: ./core-service
@@ -132,8 +159,10 @@ services:
     restart: unless-stopped
     depends_on:
       - core-service
+      - ia-service
     environment:
       CORE_URL: http://core-service:8081
+      IA_URL: http://ia-service:8082
     ports:
       - "8080:8080"
     networks:

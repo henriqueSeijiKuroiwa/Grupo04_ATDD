@@ -18,6 +18,8 @@ export async function api(caminho, { method = 'GET', body, headers = {} } = {}) 
     method,
     headers: {
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      // Identifica o colaborador da sessão para o ia-service (RF03/RF04)
+      ...(localStorage.getItem('alunoId') ? { 'X-Colaborador-Id': localStorage.getItem('alunoId') } : {}),
       ...headers
     },
     body: body !== undefined ? JSON.stringify(body) : undefined

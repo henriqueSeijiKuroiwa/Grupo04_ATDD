@@ -10,6 +10,12 @@ spring:
         connect-timeout: 2000      # ms: serviço fora do ar falha rápido
         response-timeout: 60s      # chamadas a LLM (RF03/RF04) podem demorar
       routes:
+        # IA generativa (RF03/RF04): Spring AI. Rota específica, avaliada ANTES da rota do core.
+        - id: ia-service
+          uri: ${IA_URL:http://localhost:8082}
+          order: 0
+          predicates:
+            - Path=/api/ia/**
         # Núcleo de negócio (monólito modular): RF01, RF02 e RF05.
         # Ordem alta = prioridade baixa: rotas mais específicas
         # (ex.: /api/ia/** do ia-service) são avaliadas antes desta.
